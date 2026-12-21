@@ -100,14 +100,14 @@ h2{font-size:26px;margin:0 0 12px;font-weight:900}
 .bubble.ok{background:#ffe08a;color:#2b1d3a;animation:pop .35s}.bubble.no{background:#d6e8ff;color:#2b1d3a;animation:pop .35s}.bubble.hurry{color:var(--red)}
 .stamp{position:absolute;top:-24px;right:12px;z-index:2;padding:6px 14px;border:4px solid currentColor;border-radius:16px;font-weight:900;font-size:22px;transform:rotate(12deg);opacity:0;pointer-events:none;background:var(--panel)}
 .stamp.ok{color:var(--red);animation:stamp 1s ease-out}.stamp.no{color:var(--blue);animation:stamp 1.8s ease-out}
-.cf{position:fixed;width:11px;height:16px;border-radius:3px;pointer-events:none;z-index:8;animation:boom 1.1s cubic-bezier(.2,.7,.4,1) forwards}
+.cf{position:fixed;width:11px;height:16px;border-radius:3px;pointer-events:none;z-index:32;animation:boom 1.1s cubic-bezier(.2,.7,.4,1) forwards}
 @keyframes bob{50%{transform:translateY(-6px)}}
 @keyframes jump{35%{transform:translateY(-28px) rotate(-8deg)}70%{transform:translateY(0) scale(1.05,.92)}}
 @keyframes droop{15%{transform:rotate(-7deg)}30%{transform:rotate(7deg)}45%{transform:rotate(-4deg)}60%,100%{transform:translateY(5px) scale(.96)}}
 @keyframes pop{0%{transform:scale(.5)}70%{transform:scale(1.12)}}
 @keyframes stamp{0%{opacity:0;transform:rotate(12deg) scale(2.4)}18%{opacity:1;transform:rotate(12deg) scale(1)}80%{opacity:1}100%{opacity:0;transform:rotate(12deg) scale(1)}}
 @keyframes boom{to{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}}
-@media(prefers-reduced-motion:reduce){.cf{display:none}.stamp.ok,.stamp.no{opacity:1}}
+@media(prefers-reduced-motion:reduce){.cf,.flash{display:none}.stamp.ok,.stamp.no{opacity:1}}
 .pad .sm{font:900 20px var(--f)}
 .score{display:flex;justify-content:center;gap:18px;color:var(--mute);font-weight:700}
 
@@ -141,7 +141,31 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
 .stats{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
 .stat{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:10px 16px;flex:1 1 140px}
 .stat b{display:block;font:800 36px/1.1 var(--n);color:var(--red)}
-.mute{position:fixed;right:12px;bottom:12px;z-index:5;font-size:14px;padding:6px 12px;min-height:40px}
+.snd{position:fixed;right:12px;bottom:12px;z-index:5;display:flex;gap:8px}
+.mute{font-size:14px;padding:6px 12px;min-height:40px}
+.reveal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;overflow:hidden;cursor:pointer;background:radial-gradient(circle,#4a2a86,#140a2a 70%)}
+.reveal.r2{background:radial-gradient(circle,#8a4dff,#2a0f55 45%,#0d0620 80%)}
+.rays{position:absolute;left:50%;top:50%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;opacity:0;transition:opacity .5s;
+  background:repeating-conic-gradient(#ffd23f55 0 9deg,transparent 9deg 18deg);animation:spin 9s linear infinite}
+.r2 .rays{background:repeating-conic-gradient(#ff5d8f66 0 7deg,transparent 7deg 12deg,#ffd23f66 12deg 19deg,transparent 19deg 24deg,#4cc9f066 24deg 31deg,transparent 31deg 36deg);animation-duration:6s}
+.open .rays{opacity:1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rv-cap{position:relative;z-index:1;width:min(48vmin,280px);aspect-ratio:1;filter:drop-shadow(0 0 24px #ffd23faa)}
+.rv-cap svg{width:100%;height:100%;display:block}
+.shake .rv-cap{animation:rshake .5s ease-in-out infinite}
+.shake.fast .rv-cap{animation-duration:.22s}
+@keyframes rshake{25%{transform:rotate(-15deg) scale(1.03)}75%{transform:rotate(15deg) scale(1.03)}}
+.open .rv-cap{animation:rpop .7s cubic-bezier(.3,1.7,.5,1),float 2.4s ease-in-out .7s infinite}
+@keyframes rpop{0%{transform:scale(.2) rotate(-40deg)}}
+@keyframes float{50%{transform:translateY(-10px)}}
+.rv-txt,.rv-name,.rv-tip{position:absolute;z-index:1;left:0;right:0;text-align:center;opacity:0}
+.rv-txt{top:9%;font:900 clamp(40px,10vw,84px)/1.1 var(--f);color:#ffd23f;text-shadow:0 5px 0 #2b1d3a,0 0 30px #ffb703}
+.r2 .rv-txt{color:#fff;text-shadow:0 5px 0 #e8413c,0 0 34px #ff5d8f}
+.rv-name{bottom:20%;font:900 clamp(26px,6vw,44px) var(--f);color:#fff;text-shadow:0 3px 0 #2b1d3a}
+.rv-tip{bottom:8%;color:#e8dcff;font-weight:700}
+.open .rv-txt{opacity:1;animation:pop .6s}.open .rv-name{opacity:1;transition:opacity .4s .3s}.open .rv-tip{opacity:1;transition:opacity .4s 1.2s}
+.flash{position:fixed;inset:0;z-index:31;background:#fff;pointer-events:none;animation:flash .6s forwards}
+@keyframes flash{to{opacity:0}}
 @media(max-width:700px){.hero{grid-template-columns:1fr}.hero .cat{max-width:240px;grid-row:1}.miss{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -155,7 +179,7 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
       <div>
         <a id="allLink" class="back hidden" href="../">← 所有課程</a>
         <h1>喵喵扭蛋<br>九九乘法</h1>
-        <p>選一關來答題！答對夠多題，就能幫小貓用網子接扭蛋。接到 25 分就能抽一顆扭蛋放進收藏冊。</p>
+        <p>選一關來答題！答對夠多題，就能幫小貓用網子接扭蛋。接到 25 分就能抽一顆扭蛋放進收藏冊。第 3 級過關更容易抽到稀有扭蛋喔！</p>
         <div class="meter">
           <div class="lbl" id="mlbl">收集 5 顆扭蛋，就能跟爸爸媽媽換一顆真的扭蛋！</div>
           <div class="row"><div class="slots" id="slots"></div></div>
@@ -190,7 +214,9 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
           <li>答錯或超時會顯示正確答案，這題稍後會再出現。</li>
           <li>小遊戲 20 秒：紅扭蛋 +1、金扭蛋 +3、黑扭蛋 −3，到 25 分就過關。</li>
           <li>扭蛋共 30 種：普通 20 種、稀有 7 種、超級稀有 3 種，比較容易抽到還沒有的種類。</li>
-          <li>進度記在這個帳號裡，換裝置也會在。</li>
+          <li>越難的等級越容易抽到稀有扭蛋：超級稀有的機率是第 1 級 5%、第 2 級 8%、第 3 級 12%；稀有是 25%、30%、38%。</li>
+          <li>答題和小遊戲時有背景音樂，右下角可以分別關掉「音樂」和「聲音」。</li>
+          <li>在 Claude 上玩，進度記在帳號裡；在網站上玩，進度記在這台裝置的瀏覽器裡。</li>
         </ul>
       </div>
     </div>
@@ -241,7 +267,8 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
 </section>
 
 <div class="modal hidden" id="modal"><div class="box" id="mbox"></div></div>
-<button class="mute" id="bMute">聲音：開</button>
+<div class="reveal hidden" id="reveal" role="dialog" aria-live="assertive"><div class="rays"></div><div class="rv-txt" id="rvTxt"></div><div class="rv-cap" id="rvCap"></div><div class="rv-name" id="rvName"></div><div class="rv-tip">點一下繼續</div></div>
+<div class="snd"><button class="mute" id="bMusic">音樂：開</button><button class="mute" id="bMute">聲音：開</button></div>
 
 <script>
 {
@@ -310,7 +337,7 @@ const catSvg=`<svg viewBox="0 0 220 230" role="img" aria-label="拿著捕蟲網�
 </g></svg>`;
 
 /* ---------- save ---------- */
-const blank=()=>({v:1,at:0,clr:Object.fromEntries([1,2,3,4,5,6,7,8,9].map(k=>[k,[false,false,false]])),caps:[],spent:0,redeems:0,vouchers:[],miss:{},mute:false,daily:{d:'',n:0}});
+const blank=()=>({v:1,at:0,clr:Object.fromEntries([1,2,3,4,5,6,7,8,9].map(k=>[k,[false,false,false]])),caps:[],spent:0,redeems:0,vouchers:[],miss:{},mute:false,music:true,daily:{d:'',n:0}});
 function fix(s){const b=blank();if(!s||typeof s!=='object')return b;
   for(let k=1;k<=9;k++){const a=s.clr?.[k];if(Array.isArray(a))b.clr[k]=[0,1,2].map(i=>!!a[i])}
   if(Array.isArray(s.caps))b.caps=s.caps.filter(x=>Number.isInteger(x)&&x>=0&&x<CAPS.length);
@@ -320,7 +347,7 @@ function fix(s){const b=blank();if(!s||typeof s!=='object')return b;
   else for(let i=0;i<b.redeems;i++)b.vouchers.push({n:i+1,t:0,done:false,dt:0}); // older saves: earlier redemptions wait for a parent to confirm
   b.redeems=b.vouchers.length;
   if(s.miss&&typeof s.miss==='object')for(const[k,v]of Object.entries(s.miss))if(/^[1-9]x[1-9]$/.test(k))b.miss[k]=Math.max(0,v|0);
-  b.mute=!!s.mute;b.at=+s.at||0;
+  b.mute=!!s.mute;b.music=s.music!==false;b.at=+s.at||0;
   if(s.daily&&/^\d{4}-\d\d-\d\d$/.test(s.daily.d))b.daily={d:s.daily.d,n:Math.min(99,Math.max(0,s.daily.n|0))};return b}
 const DAILY=7; // challenges per day; one is used when a round reaches the mini-game
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -345,15 +372,53 @@ async function cloud(){
 
 /* ---------- sound ---------- */
 let AC;
-function tone(f,d=.12,type='sine',v=.14,when=0){if(S.mute)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();
+function ac(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC}catch(e){return null}}
+function tone(f,d=.12,type='sine',v=.14,when=0){if(S.mute)return;try{if(!ac())return;
   const t=AC.currentTime+when,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
 const sfx={ok:(n=1)=>{const k=2**(Math.min(n-1,8)/12);tone(660*k,.1);tone(990*k,.15,'sine',.14,.08);if(n>=3)tone(1320*k,.15,'sine',.1,.16)}, // pitch climbs with the streak
   tap:()=>tone(1200,.035,'triangle',.06),
   tick:(hi)=>tone(hi?1320:990,.07,'square',.05),
   clear:()=>{[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i===6?.6:.18,'triangle',.15,i*.13));[262,392,523].forEach(f=>tone(f,.9,'sine',.07,.78))},
-  rare:(r)=>{const n=r===2?12:6;for(let i=0;i<n;i++)tone(1568+i*(r===2?180:140),.12,'sine',.08,.7+i*.06);if(r===2)[1047,1319,1568,2093].forEach(f=>tone(f,1,'triangle',.06,.7+n*.06))},no:()=>tone(180,.3,'square',.08),
+  rare:(r,w=.7)=>{const n=r===2?12:6;for(let i=0;i<n;i++)tone(1568+i*(r===2?180:140),.12,'sine',.08,w+i*.06);if(r===2)[1047,1319,1568,2093].forEach(f=>tone(f,1,'triangle',.06,w+n*.06))},
+  roll:(sec)=>{for(let t=0,i=0;t<sec;i++){tone(t>sec*.6?520:392,.06,'square',.05,t);t+=Math.max(.05,.16-i*.006)}}, // speeding drumroll before a rare reveal
+  burst:()=>{tone(1047,.5,'triangle',.14);tone(1568,.6,'triangle',.1,.05);[523,659,784,1047].forEach((f,i)=>tone(f,.25,'sine',.08,.1+i*.07))},no:()=>tone(180,.3,'square',.08),
   catch:()=>tone(880,.08,'triangle'),gold:()=>{tone(880,.08);tone(1320,.12,'sine',.14,.06)},bad:()=>tone(140,.25,'sawtooth',.08),
   win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.2,'triangle',.15,i*.12)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.15))};
+
+/* ---------- background music (original loops, synthesized) ---------- */
+const _=null,SONGS={
+  quiz:{bpm:126,swing:0,roots:[48,45,41,43,48,45,41,43],
+    mel:[72,_,76,79,76,_,72,74, 76,_,72,69,72,_,_,_, 77,_,76,74,72,_,69,72, 74,76,74,71,67,_,_,_,
+         79,_,76,79,84,_,79,76, 81,_,79,76,72,_,76,_, 77,79,81,77,76,_,72,_, 74,_,79,_,72,_,_,_],
+    kick:[1,0,0,0,1,0,0,0],snare:[0,0,1,0,0,0,1,0],hat:[0,1,0,1,0,1,0,1],bass:[0,_,12,_,0,_,12,7]},
+  game:{bpm:160,roots:[45,41,48,43],
+    mel:[69,72,76,72,81,76,72,76, 77,72,69,72,77,79,81,77, 79,76,72,76,84,79,76,79, 79,74,71,74,79,_,83,_],
+    kick:[1,0,1,0,1,0,1,0],snare:[0,0,1,0,0,0,1,1],hat:[1,1,1,1,1,1,1,1],bass:[0,12,0,12,0,12,7,12]}};
+let NOISE;
+function noise(){if(!NOISE){const b=AC.createBuffer(1,AC.sampleRate*.3,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;NOISE=b}return NOISE}
+const mf=m=>440*2**((m-69)/12);
+function mnote(out,m,t,d,type,v){const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=mf(m);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function drum(out,kind,t){
+  if(kind==='k'){const o=AC.createOscillator(),g=AC.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);g.gain.setValueAtTime(.45,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(g).connect(out);o.start(t);o.stop(t+.18);return}
+  const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain(),hat=kind==='h';s.buffer=noise();f.type='highpass';f.frequency.value=hat?7000:1200;
+  g.gain.setValueAtTime(hat?.05:.16,t);g.gain.exponentialRampToValueAtTime(.001,t+(hat?.035:.13));s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+.15)}
+const bgm={cur:null,want:null,timer:0,
+  play(name){if(this.cur===name)return;this.stop();if(S.mute||!S.music||!ac())return;
+    this.cur=name;this.song=SONGS[name];this.step=0;this.next=AC.currentTime+.08;
+    const lp=AC.createBiquadFilter();lp.frequency.value=3200;this.out=AC.createGain();this.out.gain.value=.55;this.out.connect(lp).connect(AC.destination);
+    this.timer=setInterval(()=>this.tick(),25);this.tick()},
+  tick(){const s=this.song,e=60/s.bpm/2,n=s.mel.length;
+    if(this.next<AC.currentTime)this.next=AC.currentTime+.05; // tab was throttled: skip instead of bursting
+    while(this.next<AC.currentTime+.15){const i=this.step%n,b=i%8,t=this.next,root=s.roots[Math.floor(i/8)%s.roots.length];
+      if(s.mel[i]!=null)mnote(this.out,s.mel[i],t,e*1.6,'square',.035);
+      if(s.bass[b]!=null)mnote(this.out,root+s.bass[b]-12,t,e*.9,'triangle',.16);
+      if(s.kick[b])drum(this.out,'k',t);if(s.snare[b])drum(this.out,'s',t);if(s.hat[b])drum(this.out,'h',t);
+      this.step++;this.next+=e}},
+  stop(){clearInterval(this.timer);this.timer=0;const o=this.out;this.out=null;this.cur=null;
+    if(o){try{o.gain.setTargetAtTime(0,AC.currentTime,.04)}catch(e){}setTimeout(()=>o.disconnect(),400)}}};
+function musicFor(){return G&&G.run&&G.count<=0?'game':Q&&!$('#quiz').classList.contains('hidden')?'quiz':null}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){bgm.want=bgm.cur;bgm.stop()}else{const w=bgm.want;bgm.want=null;if(w&&w===musicFor())bgm.play(w)}});
+function syncMusic(){const w=musicFor();if(w&&!S.mute&&S.music)bgm.play(w);else bgm.stop()}
 
 /* ---------- screens ---------- */
 function show(id){for(const s of['home','quiz','game','bookPage'])$('#'+s).classList.toggle('hidden',s!==id);scrollTo(0,0)}
@@ -376,7 +441,7 @@ function renderHome(){
     <div class="lvls">${LV.map((L,l)=>`<button class="lv${S.clr[k][l]?' done':''}" data-k="${k}" data-l="${l}" ${t?'':'disabled'} aria-label="${k} 的乘法 ${L.name}"><b>Lv${l+1}</b>${L.t} 秒</button>`).join('')}</div></div>`).join('');
   const m=Object.entries(S.miss).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
   $('#missList').innerHTML=m.length?m.map(([k,v])=>{const[a,b]=k.split('x');return `<div class="chip">${a} × ${b} = ${a*b}<span>錯 ${v} 次</span></div>`}).join(''):'<p style="margin:0;color:var(--mute)">還沒有答錯的題目，開始玩吧！</p>';
-  $('#bMute').textContent='聲音：'+(S.mute?'關':'開');
+  $('#bMute').textContent='聲音：'+(S.mute?'關':'開');$('#bMusic').textContent='音樂：'+(S.music&&!S.mute?'開':'關');$('#bMusic').disabled=S.mute;
 }
 function renderBook(){
   const cnt=CAPS.map((_,i)=>S.caps.filter(x=>x===i).length);
@@ -391,7 +456,7 @@ function startQuiz(k,l){
   Q={k,l,deck:[],last:0,cur:0,typed:'',ok:0,bad:0,streak:0,hurry:false,t0:0,lock:true,raf:0,to:0};cheer('','準備好了嗎？');clearFx();
   $('#qTitle').textContent=`${k} 的乘法 · ${LV[l].name}（每題 ${LV[l].t} 秒）`;
   $('#dots').innerHTML=Array.from({length:LV[l].need},()=>'<div class="dot"></div>').join('');
-  $('#sOk').textContent=0;$('#sBad').textContent=0;show('quiz');
+  $('#sOk').textContent=0;$('#sBad').textContent=0;show('quiz');bgm.play('quiz');
   $('#qA').textContent=k;$('#qB').textContent='?';$('#qAns').innerHTML='&nbsp;';$('#fb').textContent='準備好了嗎？';$('#fb').className='fb';
   $('#tbar').style.transform='scaleX(1)';$('#tbar').className='';
   Q.to=setTimeout(nextQ,1200);
@@ -440,7 +505,7 @@ function face(kind){ // cheering friends: cat, chick, bunny
   <path d="M14 70l-8-14M66 70l8-14" stroke-width="6"/><circle cx="6" cy="55" r="6" fill="#e8413c"/><circle cx="74" cy="55" r="6" fill="#2f7fe0"/></g></svg>`}
 function cheer(state,msg,cls=state){const c=$('#cheer'),b=$('#bubble');c.className='cheer';void c.offsetWidth;if(state)c.classList.add(state);b.className='bubble';void b.offsetWidth;if(cls)b.classList.add(cls);b.textContent=msg}
 function stamp(txt,cls){const s=$('#stamp');s.className='stamp';void s.offsetWidth;s.textContent=txt;s.classList.add(cls)}
-function confetti(n){const r=$('#qCard').getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#e8413c','#ffb703','#2f7fe0','#ff5d8f','#8e7dff','#2fc4b2'];
+function confetti(n,el=$('#qCard')){const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,cols=['#e8413c','#ffb703','#2f7fe0','#ff5d8f','#8e7dff','#2fc4b2'];
   for(let i=0;i<n;i++){const e=document.createElement('i');e.className='cf';const a=Math.random()*Math.PI*2,d=90+Math.random()*220;
     e.style.cssText=`left:${cx}px;top:${cy}px;background:${pick(cols)};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d+80}px;--r:${Math.random()*720-360}deg`;
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
@@ -452,7 +517,7 @@ function judge(right,timeout){
     const done=Q.ok>=LV[Q.l].need;done?sfx.clear():sfx.ok(Q.streak);
     cheer('ok',done?'過關了！':Q.streak>=3?`連續答對 ${Q.streak} 題！`:pick(CHEER.ok),'ok');stamp(done?'過關！':pick(['好棒！','答對了！','100 分！']),'ok');confetti(done?60:22);
     $('#dots').children[Q.ok-1]?.classList.add('on');$('#sOk').textContent=Q.ok;
-    if(done){Q.to=setTimeout(()=>{fb.textContent='準備接扭蛋！';Q.to=setTimeout(()=>{const k=Q.k,l=Q.l;Q=null;clearFx();startGame(k,l)},1300)},500);return}
+    if(done){bgm.stop();Q.to=setTimeout(()=>{fb.textContent='準備接扭蛋！';Q.to=setTimeout(()=>{const k=Q.k,l=Q.l;Q=null;clearFx();startGame(k,l)},1300)},500);return}
     Q.to=setTimeout(nextQ,1000);
   }else{
     Q.bad++;Q.streak=0;sfx.no();$('#sBad').textContent=Q.bad;
@@ -465,7 +530,7 @@ function judge(right,timeout){
     Q.to=setTimeout(nextQ,2000);
   }
 }
-function stopQuiz(){if(Q){clearTimeout(Q.to);cancelAnimationFrame(Q.raf)}Q=null;clearFx()}
+function stopQuiz(){if(Q){clearTimeout(Q.to);cancelAnimationFrame(Q.raf)}Q=null;clearFx();bgm.stop()}
 // a hidden section replays its CSS animations when shown again, so leftover stamp/cheer states must be cleared
 function clearFx(){const s=$('#stamp');s.className='stamp';s.textContent='';$('#cheer').className='cheer';document.querySelectorAll('.cf').forEach(e=>e.remove())}
 
@@ -484,7 +549,7 @@ function loop(now){
   const dt=Math.min(.05,(now-G.last)/1000);G.last=now;
   if(G.keys.l)G.target=G.x-200;if(G.keys.r)G.target=G.x+200;
   const mv=G.d.cat*dt;G.x+=Math.max(-mv,Math.min(mv,G.target-G.x));G.x=Math.max(48,Math.min(W-48,G.x));
-  if(G.count>0){G.count-=dt;if(G.count<=0)tone(1047,.2,'triangle')}
+  if(G.count>0){G.count-=dt;if(G.count<=0){tone(1047,.2,'triangle');bgm.play('game')}}
   else{
     G.t-=dt;G.spawn-=dt;
     if(G.t<=5&&G.t>0){const sec=Math.ceil(G.t);if(sec!==G.beep){G.beep=sec;sfx.tick(sec<=1)}}
@@ -552,25 +617,43 @@ function cat(c,x){
   c.fillStyle=O;c.lineWidth=4;for(const s of[-1,1]){c.beginPath();c.arc(x+s*46,HY+6,10,0,7);c.fill();c.stroke()}
   c.restore();
 }
-function drawPrize(){ // 70% common, 25% rare, 5% super rare; prefers a kind not owned yet
-  const pick=()=>{const x=Math.random(),r=x<.05?2:x<.30?1:0,ids=CAPS.map((c,i)=>i).filter(i=>(CAPS[i][3]||0)===r);return ids[Math.random()*ids.length|0]};
+const ODDS=[[.05,.25],[.08,.30],[.12,.38]]; // per level: [super rare, rare]; the rest is common
+function drawPrize(l){ // harder levels give better odds; prefers a kind not owned yet
+  const [sr,rr]=ODDS[l];
+  const pick=()=>{const x=Math.random(),r=x<sr?2:x<sr+rr?1:0,ids=CAPS.map((c,i)=>i).filter(i=>(CAPS[i][3]||0)===r);return ids[Math.random()*ids.length|0]};
   const a=pick();if(!S.caps.includes(a))return a;const b=pick();return S.caps.includes(b)?a:b}
+/* rare capsule reveal: a mystery capsule shakes faster and faster, then bursts open */
+let RV=null;
+function mystery(r){return `<svg viewBox="0 0 100 100" aria-label="神秘扭蛋">${r===2?'<defs><linearGradient id="rbw" x1="0" x2="1"><stop offset="0" stop-color="#ff5d8f"/><stop offset=".33" stop-color="#ffd23f"/><stop offset=".66" stop-color="#4cc9f0"/><stop offset="1" stop-color="#8e7dff"/></linearGradient></defs>':''}<path d="M8 50a42 42 0 0 1 84 0z" fill="${r===2?'url(#rbw)':'#ffd23f'}"/><path d="M8 50a42 42 0 0 0 84 0z" fill="#fff"/><circle cx="50" cy="50" r="42" fill="none" stroke="${C}" stroke-width="4"/><line x1="8" y1="50" x2="92" y2="50" stroke="${C}" stroke-width="4"/><text x="50" y="66" text-anchor="middle" font-size="44" font-weight="900" fill="${C}" font-family="sans-serif">?</text><ellipse cx="30" cy="26" rx="8" ry="4" fill="#fff" opacity=".6" transform="rotate(-35 30 26)"/></svg>`}
+function reveal(p,done){
+  const r=CAPS[p][3],el=$('#reveal'),T=r===2?2.4:1.7;hideReveal();
+  el.className='reveal r'+r+' shake';$('#rvCap').innerHTML=mystery(r);$('#rvTxt').textContent=r===2?'超級稀有！！':'稀有扭蛋！';$('#rvName').textContent='';
+  RV={done,open:false,ts:[]};sfx.roll(T);
+  RV.ts.push(setTimeout(()=>el.classList.add('fast'),T*600));
+  RV.ts.push(setTimeout(()=>{el.className='reveal r'+r+' open';RV.open=true;$('#rvCap').innerHTML=capSvg(p);$('#rvName').textContent=CAPS[p][0]+'扭蛋';
+    const f=document.createElement('div');f.className='flash';el.appendChild(f);setTimeout(()=>f.remove(),700);
+    sfx.burst();sfx.rare(r,.25);confetti(r===2?90:50,el);if(r===2)RV.ts.push(setTimeout(()=>confetti(60,el),700))},T*1000));
+  RV.ts.push(setTimeout(finishReveal,T*1000+4500));
+}
+function finishReveal(){if(!RV)return;const d=RV.done;hideReveal();d()}
+function hideReveal(){if(RV)RV.ts.forEach(clearTimeout);RV=null;$('#reveal').className='reveal hidden'}
 function endGame(win){
   G.run=false;const {k,l}=G;
   const t=triesLeft(),tl=`<p>${t?`今天還可以挑戰 <b>${t}</b> 次`:'今天的挑戰用完了，明天再來玩！'}</p>`;
   if(win){
-    const p=drawPrize();S.clr[k][l]=true;S.caps.push(p);save();sfx.win();if(CAPS[p][3])sfx.rare(CAPS[p][3]);
-    const n=avail();
-    modal(`<div class="big">過關！</div><p>得到 ${G.score} 分，抽到一顆扭蛋：</p><div class="prize">${capSvg(p)}</div>${CAPS[p][3]?`<p class="rare">${RAR[CAPS[p][3]]}！</p>`:''}<h2>${CAPS[p][0]}扭蛋</h2>${S.caps.indexOf(p)===S.caps.length-1?'<p><b>新的種類！</b></p>':''}
+    const p=drawPrize(l);S.clr[k][l]=true;S.caps.push(p);save();sfx.win();
+    const n=avail(),isNew=S.caps.indexOf(p)===S.caps.length-1;
+    const box=()=>modal(`<div class="big">過關！</div><p>得到 ${G.score} 分，抽到一顆扭蛋：</p><div class="prize">${capSvg(p)}</div>${CAPS[p][3]?`<p class="rare">${RAR[CAPS[p][3]]}！</p>`:''}<h2>${CAPS[p][0]}扭蛋</h2>${isNew?'<p><b>新的種類！</b></p>':''}
       <p>${n>=5?'已經集滿 5 顆！可以找爸爸媽媽兌換真的扭蛋囉！':`收集進度 ${n} / 5`}</p>${tl}
       <div class="btns">${triesLeft()?`<button class="red" data-act="again" data-k="${k}" data-l="${l}">再玩一次</button>${l<2?`<button class="blue" data-act="again" data-k="${k}" data-l="${l+1}">挑戰 ${LV[l+1].name}</button>`:''}`:''}<button data-act="home">回首頁</button></div>`);
+    CAPS[p][3]?setTimeout(()=>G&&reveal(p,box),500):box();
   }else{
     sfx.lose();
     modal(`<div class="big">差一點！</div><p>這次接到 ${G.score} 分，要 ${GOAL} 分才能過關。</p><p>再答一輪題目，就能再玩一次接扭蛋！</p>${tl}
       <div class="btns">${triesLeft()?`<button class="red" data-act="again" data-k="${k}" data-l="${l}">再答一輪</button>`:''}<button data-act="home">回首頁</button></div>`);
   }
 }
-function stopGame(){if(G){G.run=false;cancelAnimationFrame(G.raf)}G=null}
+function stopGame(){if(G){G.run=false;cancelAnimationFrame(G.raf)}G=null;bgm.stop();hideReveal()}
 function toX(e){const r=cv.getBoundingClientRect();return (e.clientX-r.left)/r.width*W}
 cv.addEventListener('pointerdown',e=>{if(G){G.target=toX(e);cv.setPointerCapture?.(e.pointerId)}});
 cv.addEventListener('pointermove',e=>{if(G&&(e.pointerType==='mouse'||e.buttons))G.target=toX(e)});
@@ -595,7 +678,7 @@ function parentPanel(msg='',vmsg=''){
     <div class="btns"><button data-act="close">關閉</button></div>`);
 }
 function wipeAsk(){modal(`<h2>確定要清除嗎？</h2><p>收藏的扭蛋、過關星星、兌換券、常錯題目和今日次數都會清空，<b>無法復原</b>。</p><div class="btns"><button class="red" data-act="pWipeOk">確定清除</button><button data-act="pBack">取消</button></div>`)}
-function wipe(){const m=S.mute;S=blank();S.mute=m;save();renderHome();parentPanel('所有遊戲紀錄都清除了，可以重新開始！')}
+function wipe(){const m=S.mute,mu=S.music;S=blank();S.mute=m;S.music=mu;save();renderHome();parentPanel('所有遊戲紀錄都清除了，可以重新開始！')}
 function parentReset(){S.daily={d:today(),n:0};save();renderHome();parentPanel(`已重置！今天又可以挑戰 ${DAILY} 次。`)}
 const pending=()=>S.vouchers.filter(v=>!v.done);
 const fmtT=t=>{if(!t)return '較早之前';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -628,9 +711,11 @@ $('#gBack').onclick=()=>{stopGame();renderHome();show('home')};
 $('#kBack').onclick=()=>{renderHome();show('home')};
 $('#bBook').onclick=()=>{renderBook();show('bookPage')};
 $('#bRedeem').onclick=redeem;
+$('#reveal').onclick=()=>{if(RV?.open)finishReveal()};
 $('#bParent').onclick=()=>gate('進入家長模式，可以重置今天的挑戰次數、核銷兌換券、清除紀錄。','進入',()=>parentPanel());
 $('#vouch').addEventListener('click',e=>{if(e.target.closest('#bVerify'))gate('給孩子真的扭蛋之後，在這裡核銷兌換券。','進入',()=>parentPanel())});
-$('#bMute').onclick=()=>{S.mute=!S.mute;save();renderHome()};
+$('#bMute').onclick=()=>{S.mute=!S.mute;save();renderHome();syncMusic()};
+$('#bMusic').onclick=()=>{S.music=!S.music;save();renderHome();syncMusic()};
 $('#mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const a=b.dataset.act;
   if(a==='close')closeModal();
   if(a==='home'){closeModal();stopGame();renderHome();show('home')}
@@ -644,6 +729,7 @@ $('#mbox').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(a==='vDone')voucherDone(+b.dataset.n)});
 $('#mbox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='rIn')gateOk()});
 addEventListener('keydown',e=>{
+  if(RV){if(RV.open&&(e.key==='Enter'||e.key===' '||e.key==='Escape')){e.preventDefault();finishReveal()}return}
   if(!$('#modal').classList.contains('hidden')){if(e.key==='Escape'&&!G)closeModal();return}
   if(Q&&!$('#quiz').classList.contains('hidden')){
     if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==='Backspace'||e.key==='Delete')press('c');else if(e.key==='Enter')press('ok');else return;e.preventDefault()}
