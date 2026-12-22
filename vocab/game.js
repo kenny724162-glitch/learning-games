@@ -5,9 +5,9 @@
 {
 const CO=window.COURSE;
 const MODES={ // t = seconds per question
-  def:{label:'選單字',desc:'看英文說明，選出正確的單字',t:()=>15},
-  gap:{label:'補字母',desc:'聽發音、看英文說明，把缺少的字母補上',t:()=>15},
-  spell:{label:'拼單字',desc:'聽發音、看英文說明，用字母拼出整個單字',t:n=>10+2*n}};
+  def:{label:'選單字',desc:'看英文說明，選出正確的單字',t:()=>25},
+  gap:{label:'補字母',desc:'聽發音、看插圖和英文說明，把缺少的字母補上',t:()=>25},
+  spell:{label:'拼單字',desc:'聽發音、看插圖和英文說明，用字母拼出整個單字',t:n=>20+3*n}};
 const LV=CO.levels.map((m,i)=>({...MODES[m],mode:m,need:[10,7,5][i],name:`第 ${i+1} 級`}));
 const POS={'n.':'名詞','*n.':'不可數名詞','v.':'動詞','*v.':'不規則動詞','adj.':'形容詞','adv.':'副詞','prep.':'介系詞','conj.':'連接詞','phr.':'片語','v. phr.':'動詞片語','n./v.':'名詞／動詞'};
 const SEC={};
@@ -201,7 +201,7 @@ function fix(s){const b=blank();if(!s||typeof s!=='object')return b;
   b.mute=!!s.mute;b.music=s.music!==false;b.at=+s.at||0;
   if(s.daily&&/^\d{4}-\d\d-\d\d$/.test(s.daily.d))b.daily={d:s.daily.d,n:Math.min(99,Math.max(0,s.daily.n|0))};return b}
 const DICT={};for(const k in SEC)for(const x of SEC[k].words)DICT[x.w]=x;
-const DAILY=7; // challenges per day; one is used when a round reaches the mini-game
+const DAILY=8; // challenges per day; one is used when a round reaches the mini-game
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const triesLeft=()=>S.daily.d===today()?Math.max(0,DAILY-S.daily.n):DAILY;
 function useTry(){if(S.daily.d!==today())S.daily={d:today(),n:0};S.daily.n++;save()}
@@ -306,7 +306,7 @@ function renderBook(){
 let CK=null;
 function openCards(k){CK=k;const s=SEC[k];
   $('#cTitle').textContent=(s.unit?s.unit+' · ':'')+s.name;$('#cList').className='cards';
-  $('#cList').innerHTML=s.words.map(x=>`<div class="wc"><button class="say" data-say="${x.w}" aria-label="聽 ${x.w} 的發音">${SPK}</button><div class="w"><b>${x.w}</b>${x.rev?'<span class="rev">複習</span>':''}<div><span class="pos">${x.p} ${POS[x.p]}</span></div><div class="d" lang="en">${x.d}</div><span class="z">${x.z}</span></div></div>`).join('');
+  $('#cList').innerHTML=s.words.map(x=>`<div class="wc">${PICS.pic(x.w)}<button class="say" data-say="${x.w}" aria-label="聽 ${x.w} 的發音">${SPK}</button><div class="w"><b>${x.w}</b>${x.rev?'<span class="rev">複習</span>':''}<div><span class="pos">${x.p} ${POS[x.p]}</span></div><div class="d" lang="en">${x.d}</div><span class="z">${x.z}</span></div></div>`).join('');
   $('#cGo').innerHTML=LV.map((L,l)=>lvBtn(k,l)).join('');show('cards')}
 
 /* ---------- quiz ---------- */
@@ -338,7 +338,7 @@ function nextQ(){
     $('#pad').innerHTML=`<div class="choices en">${opts.map((o,j)=>`<button data-c="${j}">${o.w}</button>`).join('')}</div>`;
     say(x.d);
   }else{
-    $('#prompt').innerHTML=`${sayBtn(x.w)}<span class="def tap" lang="en" role="button" data-say="${x.d}">${x.d}</span><span class="pos">${x.p}</span>`;
+    $('#prompt').innerHTML=`${PICS.pic(x.w)}${sayBtn(x.w)}<span class="def tap" lang="en" role="button" data-say="${x.d}">${x.d}</span><span class="pos">${x.p}</span>`;
     const ch=[...x.w],pos=ch.map((c,j)=>isL(c)?j:-1).filter(j=>j>=0);
     // gap mode hides 2-4 letters and always keeps the first one
     const hide=new Set(m==='spell'?pos:shuffle(pos.slice(1)).slice(0,Math.min(4,Math.max(2,Math.round(pos.length*.4)))));
@@ -361,7 +361,7 @@ function tick(now){
   if(!Q||Q.lock)return;
   const left=Math.max(0,1-(now-Q.t0)/(Q.lim*1000));
   const b=$('#tbar');b.style.transform=`scaleX(${left})`;b.className=left<.3?'low':'';
-  if(left<.3&&!Q.hurry){Q.hurry=true;cheer('','快一點！','hurry')}
+  if(left<.3&&!Q.hurry){Q.hurry=true;cheer('','時間快到囉！','hurry')}
   {const rem=left*Q.lim,sec=Math.ceil(rem);if(rem>0&&rem<=3&&sec!==Q.beep){Q.beep=sec;sfx.tick(sec===1)}} // last-seconds beeps
   if(left<=0)return judge(false,true);
   Q.raf=requestAnimationFrame(tick);
@@ -601,7 +601,7 @@ function redeemOk(){
 
 /* ---------- events ---------- */
 $('#rules').innerHTML=[
-  ...LV.map((L,i)=>`${L.name}「${L.label}」：${L.desc}。${L.mode==='spell'?'時間依單字長短給 16～32 秒':`每題 ${L.t()} 秒`}，答對 ${L.need} 題進小遊戲。`),
+  ...LV.map((L,i)=>`${L.name}「${L.label}」：${L.desc}。${L.mode==='spell'?'時間依單字長短給 29～53 秒':`每題 ${L.t()} 秒`}，答對 ${L.need} 題進小遊戲。`),
   ...(CO.notes||[]),
   `每天可以挑戰 ${DAILY} 次：答完題目進入小遊戲才算一次，看單字卡不算。次數、扭蛋和兌換券是九九乘法、FET、CET 三個遊戲共用的。`,
   '孩子集滿 5 顆可以自己換一張兌換券；爸爸媽媽給了真的扭蛋後，在家長模式按「已給扭蛋」核銷，同一張券不能重複領。',

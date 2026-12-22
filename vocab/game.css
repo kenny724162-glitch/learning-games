@@ -195,3 +195,9 @@ button{touch-action:manipulation}
 .wc .d{font-size:18px;line-height:1.35;margin:2px 0}
 .wc .w .z{font-size:16px;color:var(--mute)}
 .def.tap{cursor:pointer}
+.pic{flex:0 0 auto;width:168px;aspect-ratio:16/10;border-radius:14px;border:3px solid var(--line)}
+.prompt:has(.pic) .def{flex-basis:150px}
+.wc .pic{width:112px}
+@media(max-width:480px){.prompt .pic{width:190px}.prompt:has(.pic){justify-content:center}.wc{gap:10px;padding:10px}.wc .pic{width:92px}}
+@media(max-width:480px){.prompt .pic{width:150px}#quiz .play{padding-bottom:76px}#quiz .card{padding:12px}#quiz .fb{min-height:36px;margin-top:4px}.tiles{gap:8px;margin-top:14px}.tiles .t{width:50px;min-height:50px}}
+@media(max-height:800px){#quiz .ch{width:60px}#quiz .dots{margin:6px 0}#quiz .fb{min-height:38px;margin-top:4px}.tiles{margin-top:14px}.tools{margin-top:10px}}

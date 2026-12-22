@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>喵喵扭蛋九九乘法</title>
-<meta name="claude:search" content="給小學二年級孩子玩的九九乘法練習遊戲。孩子從 2 到 9 的乘法中選一關、選三種限時等級之一，用大按鈕數字鍵盤答題，旁邊有小貓、小雞和兔子加油，答對會撒彩帶、答錯會鼓勵再接再厲；答對夠多題就能玩小貓用網子接扭蛋的小遊戲，每天可挑戰 7 次，過關可抽一顆扭蛋放進收藏冊。畫面是明亮的黃色扭蛋店風格，有一隻橘色小貓。類似閃卡、限時算術練習加上接東西的街機小遊戲。">
+<meta name="claude:search" content="給小學二年級孩子玩的九九乘法練習遊戲。孩子從 2 到 9 的乘法中選一關、選三種限時等級之一，用大按鈕數字鍵盤答題，旁邊有小貓、小雞和兔子加油，答對會撒彩帶、答錯會鼓勵再接再厲；答對夠多題就能玩小貓用網子接扭蛋的小遊戲，每天可挑戰 8 次，過關可抽一顆扭蛋放進收藏冊。畫面是明亮的黃色扭蛋店風格，有一隻橘色小貓。類似閃卡、限時算術練習加上接東西的街機小遊戲。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet">
@@ -210,7 +210,7 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
           <li>第 2 級每題 5 秒，答對 7 題進小遊戲。</li>
           <li>第 3 級每題 3.5 秒，答對 5 題進小遊戲。</li>
           <li id="shareNote" class="hidden">每日次數、扭蛋和兌換券是九九乘法、FET、CET 三個遊戲共用的。</li>
-          <li>每天可以挑戰 7 次：答完題目進入小遊戲才算一次，答題途中離開不算。家長模式可以重置今天的次數。</li>
+          <li>每天可以挑戰 8 次：答完題目進入小遊戲才算一次，答題途中離開不算。家長模式可以重置今天的次數。</li>
           <li>孩子集滿 5 顆可以自己換一張兌換券；爸爸媽媽給了真的扭蛋後，在家長模式按「已給扭蛋」核銷，同一張券不能重複領。</li>
           <li>答錯或超時會顯示正確答案，這題稍後會再出現。</li>
           <li>小遊戲 20 秒：紅扭蛋 +1、金扭蛋 +3、黑扭蛋 −3，到 25 分就過關。</li>
@@ -364,7 +364,7 @@ function fix(s){const b=blank();if(!s||typeof s!=='object')return b;
   if(s.miss&&typeof s.miss==='object')for(const[k,v]of Object.entries(s.miss))if(/^[1-9]x[1-9]$/.test(k))b.miss[k]=Math.max(0,v|0);
   b.mute=!!s.mute;b.music=s.music!==false;b.at=+s.at||0;
   if(s.daily&&/^\d{4}-\d\d-\d\d$/.test(s.daily.d))b.daily={d:s.daily.d,n:Math.min(99,Math.max(0,s.daily.n|0))};return b}
-const DAILY=7; // challenges per day; one is used when a round reaches the mini-game
+const DAILY=8; // challenges per day; one is used when a round reaches the mini-game
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const triesLeft=()=>S.daily.d===today()?Math.max(0,DAILY-S.daily.n):DAILY;
 function useTry(){if(S.daily.d!==today())S.daily={d:today(),n:0};S.daily.n++;save()}
