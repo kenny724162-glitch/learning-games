@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>喵喵扭蛋 CET 拼字</title>
+<meta name="description" content="二年級 CET 英文拼字練習：15 週的拼字單字，答題接扭蛋。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Chiron+GoRound+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../vocab/game.css?v=1">
+<style>:root{--bg:light-dark(#ffb1c4,#351a31);--panel:light-dark(#fff,#57305a);--soft:light-dark(#ffe6ec,#452443);--mute:light-dark(#6e4f5b,#e6c3d8)}</style>
+</head>
+<body>
+<script>
+// Word list: english|part of speech|中文. Edit the Chinese here if a meaning should match the textbook better.
+window.COURSE={
+code:'CET',key:'cet',title:'喵喵扭蛋<br>CET 拼字',
+intro:'選一週，先看單字卡，再來練拼字！答對夠多題，就能幫小貓用網子接扭蛋。接到 25 分就能抽一顆扭蛋，第 3 級更容易抽到稀有扭蛋喔！',
+levels:['en2zh','gap','spell'],
+notes:['週考考的是前一週的單字，例如 Week 3 考 Week 2。','單字表沒有第 9、10 週，所以遊戲裡也沒有。每週最後 2 個是複習單字。'],
+sections:[
+  {id:"W1",num:1,name:"Week 1",words:`
+    touch|v.|觸摸
+    stomach|n.|肚子；胃
+    knee|n.|膝蓋
+    tongue|n.|舌頭
+    finger|n.|手指
+    outside|adv.|在外面
+    window|n.|窗戶
+    indoors|adv.|在室內
+    rocket|n.|火箭
+    kitchen|n.|廚房`},
+  {id:"W2",num:2,name:"Week 2",words:`
+    ladder|n.|梯子
+    ankle|n.|腳踝
+    shoulder|n.|肩膀
+    neck|n.|脖子
+    zoom|v.|快速移動
+    stack|v.|堆疊
+    telescope|n.|望遠鏡
+    star|n.|星星
+    touch|v.|觸摸|複習
+    outside|adv.|在外面|複習`},
+  {id:"W3",num:3,name:"Week 3",words:`
+    daughter|n.|女兒
+    cousin|n.|表（堂）兄弟姊妹
+    parent|n.|爸爸或媽媽
+    grandfather|n.|爺爺；外公
+    stairs|n.|樓梯
+    blast off|v. phr.|火箭升空
+    slide|v.|滑行
+    lunch|n.|午餐
+    ankle|n.|腳踝|複習
+    zoom|v.|快速移動|複習`},
+  {id:"W4",num:4,name:"Week 4",words:`
+    nickname|n.|綽號
+    first name|n.|名字
+    last name|n.|姓氏
+    sibling|n.|親兄弟姊妹
+    yell|v.|大叫
+    through|prep.|穿過
+    past|prep.|經過
+    wave|v.|揮手
+    cousin|n.|表（堂）兄弟姊妹|複習
+    slide|v.|滑行|複習`},
+  {id:"W5",num:5,name:"Week 5",words:`
+    mice|n.|老鼠（複數）
+    women|n.|女人（複數）
+    people|n.|人們
+    children|n.|小孩（複數）
+    police|n.|警察
+    training|n.|訓練
+    carry|v.|搬；攜帶
+    hay|n.|乾草
+    sibling|n.|親兄弟姊妹|複習
+    through|prep.|穿過|複習`},
+  {id:"W6",num:6,name:"Week 6",words:`
+    holiday|n.|假日
+    trip|n.|旅行
+    enjoy|v.|享受；喜歡
+    plan|v.|計畫
+    rest|v.|休息
+    groom|v.|幫動物梳毛
+    oxen|n.|公牛（複數）
+    load|n.|載運的東西
+    children|n.|小孩（複數）|複習
+    training|n.|訓練|複習`},
+  {id:"W7",num:7,name:"Week 7",words:`
+    your|adj.|你的
+    their|adj.|他們的
+    jeans|n.|牛仔褲
+    invite|v.|邀請
+    field|n.|田野
+    protect|v.|保護
+    desert|n.|沙漠
+    distance|n.|距離
+    enjoy|v.|享受；喜歡|複習
+    load|n.|載運的東西|複習`},
+  {id:"W8",num:8,name:"Week 8",words:`
+    trousers|n.|長褲
+    shirt|n.|襯衫
+    clothes|n.|衣服
+    dress|n.|洋裝
+    shade|n.|陰涼處
+    gentle|adj.|溫和的
+    sore|adj.|痠痛的
+    task|n.|任務
+    invite|v.|邀請|複習
+    distance|n.|距離|複習`},
+  {id:"W11",num:11,name:"Week 11",words:`
+    raise|v.|舉起
+    teacher|n.|老師
+    borrow|v.|跟別人借
+    lend|v.|借給別人
+    junior|adj.|年紀較小的
+    ranger|n.|公園巡查員
+    wear|v.|穿；戴
+    path|n.|小路
+    clothes|n.|衣服|複習
+    sore|adj.|痠痛的|複習`},
+  {id:"W12",num:12,name:"Week 12",words:`
+    collect|v.|收集
+    music|n.|音樂
+    exercise|v.|運動
+    outdoor|adj.|戶外的
+    famous|adj.|有名的
+    journal|n.|日記；日誌
+    gently|adv.|溫柔地
+    visitor|n.|訪客
+    lend|v.|借給別人|複習
+    junior|adj.|年紀較小的|複習`},
+  {id:"W13",num:13,name:"Week 13",words:`
+    excited|adj.|興奮的
+    relax|v.|放鬆
+    picture|n.|圖片；照片
+    forest|n.|森林
+    crab|n.|螃蟹
+    sparkle|v.|閃閃發亮
+    peaceful|adj.|平靜的
+    whisper|v.|小聲說話
+    collect|v.|收集|複習
+    famous|adj.|有名的|複習`},
+  {id:"W14",num:14,name:"Week 14",words:`
+    beautiful|adj.|美麗的
+    several|adj.|好幾個的
+    climb|v.|攀爬
+    vacation|n.|假期
+    thousand|n.|一千
+    erosion|n.|侵蝕
+    message|n.|訊息
+    promise|v.|答應；承諾
+    relax|v.|放鬆|複習
+    sparkle|v.|閃閃發亮|複習`},
+  {id:"W15",num:15,name:"Week 15",words:`
+    bought|v.|買（過去式）
+    saw|v.|看見（過去式）
+    slept|v.|睡覺（過去式）
+    took|v.|拿（過去式）
+    surprise|n.|驚喜
+    patch|n.|一小塊地
+    leaves|n.|葉子（複數）
+    aboard|adv.|在車上或船上
+    several|adj.|好幾個的|複習
+    promise|v.|答應；承諾|複習`},
+  {id:"W16",num:16,name:"Week 16",words:`
+    gave|v.|給（過去式）
+    went|v.|去（過去式）
+    understood|v.|理解（過去式）
+    knew|v.|知道（過去式）
+    wagon|n.|四輪拖車
+    bumpy|adj.|顛簸的
+    tractor|n.|拖拉機
+    drive|v.|開車
+    bought|v.|買（過去式）|複習
+    aboard|adv.|在車上或船上|複習`},
+  {id:"W17",num:17,name:"Week 17",words:`
+    weather|n.|天氣
+    cloudy|adj.|多雲的
+    freezing|adj.|非常冷的
+    foggy|adj.|有霧的
+    tight|adv.|緊緊地
+    around|adv.|在周圍
+    skinny|adj.|很瘦的
+    lean|v.|倚靠
+    gave|v.|給（過去式）|複習
+    bumpy|adj.|顛簸的|複習`}
+]};
+</script>
+<script src="../vocab/game.js?v=1"></script>
+</body>
+</html>
