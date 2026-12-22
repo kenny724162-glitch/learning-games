@@ -194,3 +194,4 @@ button{touch-action:manipulation}
 .prompt .def{flex:1 1 200px;text-align:start;font-weight:700;font-size:clamp(21px,5vw,28px);line-height:1.3}
 .wc .d{font-size:18px;line-height:1.35;margin:2px 0}
 .wc .w .z{font-size:16px;color:var(--mute)}
+.def.tap{cursor:pointer}

@@ -6,8 +6,8 @@
 const CO=window.COURSE;
 const MODES={ // t = seconds per question
   def:{label:'選單字',desc:'看英文說明，選出正確的單字',t:()=>15},
-  gap:{label:'補字母',desc:'看中文、聽發音，把缺少的字母補上',t:()=>12},
-  spell:{label:'拼單字',desc:'看中文、聽發音，用字母拼出整個單字',t:n=>8+2*n}};
+  gap:{label:'補字母',desc:'聽發音、看英文說明，把缺少的字母補上',t:()=>15},
+  spell:{label:'拼單字',desc:'聽發音、看英文說明，用字母拼出整個單字',t:n=>10+2*n}};
 const LV=CO.levels.map((m,i)=>({...MODES[m],mode:m,need:[10,7,5][i],name:`第 ${i+1} 級`}));
 const POS={'n.':'名詞','*n.':'不可數名詞','v.':'動詞','*v.':'不規則動詞','adj.':'形容詞','adv.':'副詞','prep.':'介系詞','conj.':'連接詞','phr.':'片語','v. phr.':'動詞片語','n./v.':'名詞／動詞'};
 const SEC={};
@@ -295,7 +295,7 @@ function renderHome(){
   const units=[...new Set(CO.sections.map(s=>s.unit||''))];
   $('#stages').innerHTML=`<div class="units${units.length<2?' flat':''}">${units.map(u=>`<div class="unit">${u?`<h3>${u}</h3>`:''}<div class="ugrid">${CO.sections.filter(s=>(s.unit||'')===u).map(s=>stage(s.id)).join('')}</div></div>`).join('')}</div>`;
   const m=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  $('#missList').innerHTML=m.length?m.map(([w,v])=>`<button class="chip" data-say="${w}">${w}<em>${DICT[w].z}</em><span>錯 ${v} 次</span></button>`).join(''):'<p style="margin:0;color:var(--mute)">還沒有答錯的單字，開始玩吧！</p>';
+  $('#missList').innerHTML=m.length?m.map(([w,v])=>`<button class="chip" data-say="${w}">${w}<span>錯 ${v} 次</span></button>`).join(''):'<p style="margin:0;color:var(--mute)">還沒有答錯的單字，開始玩吧！</p>';
   $('#bMute').textContent='聲音：'+(S.mute?'關':'開');$('#bMusic').textContent='音樂：'+(S.music&&!S.mute?'開':'關');$('#bMusic').disabled=S.mute;
 }
 function renderBook(){
@@ -338,7 +338,7 @@ function nextQ(){
     $('#pad').innerHTML=`<div class="choices en">${opts.map((o,j)=>`<button data-c="${j}">${o.w}</button>`).join('')}</div>`;
     say(x.d);
   }else{
-    $('#prompt').innerHTML=`${sayBtn(x.w)}<span class="zh">${x.z}</span><span class="pos">${x.p}</span>`;
+    $('#prompt').innerHTML=`${sayBtn(x.w)}<span class="def tap" lang="en" role="button" data-say="${x.d}">${x.d}</span><span class="pos">${x.p}</span>`;
     const ch=[...x.w],pos=ch.map((c,j)=>isL(c)?j:-1).filter(j=>j>=0);
     // gap mode hides 2-4 letters and always keeps the first one
     const hide=new Set(m==='spell'?pos:shuffle(pos.slice(1)).slice(0,Math.min(4,Math.max(2,Math.round(pos.length*.4)))));
@@ -406,7 +406,7 @@ function confetti(n,el=$('#qCard')){const r=el.getBoundingClientRect(),cx=r.left
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function judge(right,timeout){
   if(!Q)return;Q.lock=true;cancelAnimationFrame(Q.raf);
-  const x=Q.x,fb=$('#fb'),spelled=Q.slots.length>0,label=spelled?`${x.w} ${x.z}`:x.w;
+  const x=Q.x,fb=$('#fb'),spelled=Q.slots.length>0,label=x.w;
   if(spelled)drawWord(true);else $(`#pad [data-c="${Q.opts.indexOf(x)}"]`)?.classList.add('good');
   document.querySelectorAll('#pad button').forEach(b=>b.disabled=true);
   if(right){
@@ -601,11 +601,11 @@ function redeemOk(){
 
 /* ---------- events ---------- */
 $('#rules').innerHTML=[
-  ...LV.map((L,i)=>`${L.name}「${L.label}」：${L.desc}。${L.mode==='spell'?'時間依單字長短給 14～30 秒':`每題 ${L.t()} 秒`}，答對 ${L.need} 題進小遊戲。`),
+  ...LV.map((L,i)=>`${L.name}「${L.label}」：${L.desc}。${L.mode==='spell'?'時間依單字長短給 16～32 秒':`每題 ${L.t()} 秒`}，答對 ${L.need} 題進小遊戲。`),
   ...(CO.notes||[]),
   `每天可以挑戰 ${DAILY} 次：答完題目進入小遊戲才算一次，看單字卡不算。次數、扭蛋和兌換券是九九乘法、FET、CET 三個遊戲共用的。`,
   '孩子集滿 5 顆可以自己換一張兌換券；爸爸媽媽給了真的扭蛋後，在家長模式按「已給扭蛋」核銷，同一張券不能重複領。',
-  '答錯或超時會顯示並唸出正確答案，這個字稍後會再出現。',
+  '第 2、3 級的喇叭會唸單字；點一下英文說明，會唸出整句說明。','中文意思只放在單字卡裡，答題時不會出現。','答錯或超時會顯示並唸出正確答案，這個字稍後會再出現。',
   '小遊戲 20 秒：紅扭蛋 +1、金扭蛋 +3、黑扭蛋 −3，到 25 分就過關。',
   '越難的等級越容易抽到稀有扭蛋：超級稀有的機率是第 1 級 5%、第 2 級 8%、第 3 級 12%；稀有是 25%、30%、38%。',
   '單字由平板或電腦內建的語音唸出，右下角可以分別關掉「音樂」和「聲音」。',
