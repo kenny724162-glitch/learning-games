@@ -1,18 +1,17 @@
 /* Shared engine for the vocabulary games (fet/, cet/).
    Each page sets window.COURSE = {code, key, title, intro, unitWord, levels:[3 modes], sections:[{id,num,name,unit?,words}]}
-   words: one "english|part of speech|中文" per line; a trailing "|複習" marks a review word.
+   words: one "english|part of speech|中文|simple English description" per line; a trailing "|複習" marks a review word.
    The capsule rewards and catch game follow multiplication/index.html. */
 {
 const CO=window.COURSE;
 const MODES={ // t = seconds per question
-  en2zh:{label:'選中文',desc:'看英文、聽發音，選出中文意思',t:()=>8},
-  zh2en:{label:'選英文',desc:'看中文，選出正確的英文單字',t:()=>6},
+  def:{label:'選單字',desc:'看英文說明，選出正確的單字',t:()=>15},
   gap:{label:'補字母',desc:'看中文、聽發音，把缺少的字母補上',t:()=>12},
   spell:{label:'拼單字',desc:'看中文、聽發音，用字母拼出整個單字',t:n=>8+2*n}};
 const LV=CO.levels.map((m,i)=>({...MODES[m],mode:m,need:[10,7,5][i],name:`第 ${i+1} 級`}));
 const POS={'n.':'名詞','*n.':'不可數名詞','v.':'動詞','*v.':'不規則動詞','adj.':'形容詞','adv.':'副詞','prep.':'介系詞','conj.':'連接詞','phr.':'片語','v. phr.':'動詞片語','n./v.':'名詞／動詞'};
 const SEC={};
-for(const s of CO.sections)SEC[s.id]={...s,words:s.words.trim().split('\n').map(l=>{const[w,p,z,r]=l.trim().split('|');return{w,p,z,rev:!!r}})};
+for(const s of CO.sections)SEC[s.id]={...s,words:s.words.trim().split('\n').map(l=>{const[w,p,z,d,r]=l.trim().split('|');return{w,p,z,d,rev:!!r}})};
 document.body.innerHTML=`<!-- HOME -->
 <section id="home">
   <div class="wrap">
@@ -119,6 +118,19 @@ const GAME=[ // capsule catch difficulty per level
   {gap:.29,vmin:170,vmax:225,black:.24,gold:.08,cat:800},
   {gap:.28,vmin:195,vmax:255,black:.28,gold:.07,cat:780}];
 const GOAL=25,GTIME=20,KEY='mewcapsule-'+CO.key;
+const VKEYS=['mewcapsule-fet','mewcapsule-cet'],WKEY='mewcapsule99'; // the three games on this site share one wallet (daily tries, capsules, vouchers), kept in WKEY
+const readKey=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+function absorb(){ // older fet/cet saves had their own wallet: move it into the shared one, once
+  for(const k of VKEYS)try{const o=readKey(k);if(!Array.isArray(o.caps))continue;
+    const w=readKey(WKEY),c=Array.isArray(w.caps)?w.caps:[],a=w.spent|0,b=o.spent|0;
+    w.caps=[...c.slice(0,a),...o.caps.slice(0,b),...c.slice(a),...o.caps.slice(b)];w.spent=a+b;
+    const v=Array.isArray(w.vouchers)?w.vouchers:Array.from({length:w.redeems|0},(_,i)=>({n:i+1,t:0,done:false,dt:0}));
+    for(const x of o.vouchers||[])v.push({...x,n:v.reduce((m,y)=>Math.max(m,y.n),0)+1});
+    w.vouchers=v;w.redeems=v.length;
+    if(o.daily?.d===today())w.daily={d:today(),n:Math.min(DAILY,(w.daily?.d===today()?w.daily.n:0)+o.daily.n)};
+    if(w.mute===undefined){w.mute=!!o.mute;w.music=o.music!==false}
+    w.v=1;w.at=Date.now();localStorage.setItem(WKEY,JSON.stringify(w));
+    for(const f of['caps','spent','vouchers','daily','mute','music'])delete o[f];localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 const C='#2b1d3a';
 const CAPS=[
  ['星星','#ffb703','<polygon points="50,31 56,44 70,45 59,54 63,68 50,60 37,68 41,54 30,45 44,44"/>'],
@@ -194,8 +206,11 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const triesLeft=()=>S.daily.d===today()?Math.max(0,DAILY-S.daily.n):DAILY;
 function useTry(){if(S.daily.d!==today())S.daily={d:today(),n:0};S.daily.n++;save()}
 let S=blank();
-function loadLocal(){try{return fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}}
-function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadLocal(){absorb();const o=readKey(KEY);return fix({...readKey(WKEY),clr:o.clr,miss:o.miss})}
+function save(){S.at=Date.now();try{
+  const {at,caps,spent,vouchers,mute,music,daily}=S;
+  localStorage.setItem(WKEY,JSON.stringify({...readKey(WKEY),v:1,at,caps,spent,vouchers,redeems:vouchers.length,mute,music,daily})); // keeps the multiplication game's own fields
+  localStorage.setItem(KEY,JSON.stringify({v:2,at,clr:S.clr,miss:S.miss}))}catch(e){}}
 
 /* ---------- sound ---------- */
 let AC;
@@ -253,7 +268,7 @@ const TTS=window.speechSynthesis;
 function voice(lang){const v=(TTS?.getVoices()||[]).filter(x=>x.lang.replace('_','-').toLowerCase()===lang.toLowerCase());
   return v.find(x=>/Samantha|Google|Aria|Jenny|Ava|Mei-?Jia|Meijia|美佳/i.test(x.name))||v.find(x=>x.default)||null}
 function say(text,lang='en-US'){if(!TTS||S.mute)return;try{TTS.cancel();const u=new SpeechSynthesisUtterance(text.replace(/…/g,' ').replace(/[（(].*?[）)]/g,''));
-  u.lang=lang;const v=voice(lang);if(v)u.voice=v;u.rate=lang==='en-US'?.85:1;bgm.duck(1.4);TTS.speak(u)}catch(e){}}
+  u.lang=lang;const v=voice(lang);if(v)u.voice=v;u.rate=lang==='en-US'?.85:1;bgm.duck(Math.max(1.4,text.length*.085));TTS.speak(u)}catch(e){}}
 TTS?.getVoices(); // starts loading the voice list
 function hush(){try{TTS?.cancel()}catch(e){}}
 
@@ -276,7 +291,7 @@ function renderHome(){
   const pv=pending();
   $('#vouch').innerHTML=pv.length?`<div class="tickets">${pv.map(v=>`<div class="ticket"><span>兌換券 ${vno(v)}<small>${fmtT(v.t)} 兌換・等爸爸媽媽給扭蛋</small></span></div>`).join('')}<div><button id="bVerify" class="blue">爸爸媽媽核銷</button></div></div>`:'';
   const t=triesLeft();
-  $('#daily').innerHTML=`<span>今日挑戰</span><div class="pips" aria-hidden="true">${Array.from({length:DAILY},(_,i)=>`<i class="pip${i<DAILY-t?' used':''}"></i>`).join('')}</div><span${t?'':' class="out"'}>${t?`還可以挑戰 ${t} 次`:'今天的挑戰用完了，明天再來玩！（單字卡還是可以看喔）'}</span>`;
+  $('#daily').innerHTML=`<span>今日挑戰（三個遊戲合計）</span><div class="pips" aria-hidden="true">${Array.from({length:DAILY},(_,i)=>`<i class="pip${i<DAILY-t?' used':''}"></i>`).join('')}</div><span${t?'':' class="out"'}>${t?`還可以挑戰 ${t} 次`:'今天的挑戰用完了，明天再來玩！（單字卡還是可以看喔）'}</span>`;
   const units=[...new Set(CO.sections.map(s=>s.unit||''))];
   $('#stages').innerHTML=`<div class="units${units.length<2?' flat':''}">${units.map(u=>`<div class="unit">${u?`<h3>${u}</h3>`:''}<div class="ugrid">${CO.sections.filter(s=>(s.unit||'')===u).map(s=>stage(s.id)).join('')}</div></div>`).join('')}</div>`;
   const m=Object.entries(S.miss).sort((a,b)=>b[1]-a[1]).slice(0,10);
@@ -291,7 +306,7 @@ function renderBook(){
 let CK=null;
 function openCards(k){CK=k;const s=SEC[k];
   $('#cTitle').textContent=(s.unit?s.unit+' · ':'')+s.name;$('#cList').className='cards';
-  $('#cList').innerHTML=s.words.map(x=>`<div class="wc"><button class="say" data-say="${x.w}" aria-label="聽 ${x.w} 的發音">${SPK}</button><div class="w"><b>${x.w}</b>${x.rev?'<span class="rev">複習</span>':''}<div><span class="pos">${x.p} ${POS[x.p]}</span></div><span class="z">${x.z}</span></div></div>`).join('');
+  $('#cList').innerHTML=s.words.map(x=>`<div class="wc"><button class="say" data-say="${x.w}" aria-label="聽 ${x.w} 的發音">${SPK}</button><div class="w"><b>${x.w}</b>${x.rev?'<span class="rev">複習</span>':''}<div><span class="pos">${x.p} ${POS[x.p]}</span></div><div class="d" lang="en">${x.d}</div><span class="z">${x.z}</span></div></div>`).join('');
   $('#cGo').innerHTML=LV.map((L,l)=>lvBtn(k,l)).join('');show('cards')}
 
 /* ---------- quiz ---------- */
@@ -308,7 +323,7 @@ function startQuiz(k,l){
   $('#tbar').style.transform='scaleX(1)';$('#tbar').className='';
   Q.to=setTimeout(nextQ,2000);
 }
-const sayBtn=x=>`<button class="say" data-say="${x.w}" aria-label="再聽一次">${SPK}</button>`;
+const sayBtn=t=>`<button class="say" data-say="${t}" aria-label="再聽一次">${SPK}</button>`;
 function nextQ(){
   if(!Q)return;
   const W=SEC[Q.k].words;
@@ -316,14 +331,14 @@ function nextQ(){
   let i=Q.deck.length-1;if(Q.deck[i]===Q.last&&Q.deck.length>1)i--;
   Q.cur=Q.deck.splice(i,1)[0];Q.last=Q.cur;const x=Q.x=W[Q.cur],m=Q.mode;
   $('#fb').textContent='';$('#fb').className='fb';Q.slots=[];Q.tiles=[];
-  if(m==='en2zh'||m==='zh2en'){
+  if(m==='def'){
     const opts=shuffle([x,...shuffle(W.filter(o=>o!==x&&o.z!==x.z)).slice(0,3)]);Q.opts=opts;
-    $('#prompt').innerHTML=m==='en2zh'?`${sayBtn(x)}<span class="en" lang="en">${x.w}</span>`:`<span class="zh">${x.z}</span><span class="pos">${x.p}</span>`;
+    $('#prompt').innerHTML=`${sayBtn(x.d)}<span class="def" lang="en">${x.d}</span><span class="pos">${x.p}</span>`;
     $('#word').className='slots-w hidden';
-    $('#pad').innerHTML=`<div class="choices ${m==='zh2en'?'en':''}">${opts.map((o,j)=>`<button data-c="${j}">${m==='en2zh'?o.z:o.w}</button>`).join('')}</div>`;
-    m==='en2zh'?say(x.w):say(x.z,'zh-TW');
+    $('#pad').innerHTML=`<div class="choices en">${opts.map((o,j)=>`<button data-c="${j}">${o.w}</button>`).join('')}</div>`;
+    say(x.d);
   }else{
-    $('#prompt').innerHTML=`${sayBtn(x)}<span class="zh">${x.z}</span><span class="pos">${x.p}</span>`;
+    $('#prompt').innerHTML=`${sayBtn(x.w)}<span class="zh">${x.z}</span><span class="pos">${x.p}</span>`;
     const ch=[...x.w],pos=ch.map((c,j)=>isL(c)?j:-1).filter(j=>j>=0);
     // gap mode hides 2-4 letters and always keeps the first one
     const hide=new Set(m==='spell'?pos:shuffle(pos.slice(1)).slice(0,Math.min(4,Math.max(2,Math.round(pos.length*.4)))));
@@ -391,15 +406,15 @@ function confetti(n,el=$('#qCard')){const r=el.getBoundingClientRect(),cx=r.left
     document.body.appendChild(e);setTimeout(()=>e.remove(),1200)}}
 function judge(right,timeout){
   if(!Q)return;Q.lock=true;cancelAnimationFrame(Q.raf);
-  const x=Q.x,fb=$('#fb'),spelled=Q.slots.length>0;
+  const x=Q.x,fb=$('#fb'),spelled=Q.slots.length>0,label=spelled?`${x.w} ${x.z}`:x.w;
   if(spelled)drawWord(true);else $(`#pad [data-c="${Q.opts.indexOf(x)}"]`)?.classList.add('good');
   document.querySelectorAll('#pad button').forEach(b=>b.disabled=true);
   if(right){
-    Q.ok++;Q.streak++;fb.className='fb ok';fb.textContent=`${x.w} ${x.z}`;
+    Q.ok++;Q.streak++;fb.className='fb ok';fb.textContent=label;
     const done=Q.ok>=LV[Q.l].need;done?sfx.clear():sfx.ok(Q.streak);
     cheer('ok',done?'過關了！':Q.streak>=3?`連續答對 ${Q.streak} 題！`:pick(CHEER.ok),'ok');stamp(done?'過關！':pick(['好棒！','答對了！','100 分！']),'ok');confetti(done?60:22);
     $('#dots').children[Q.ok-1]?.classList.add('on');$('#sOk').textContent=Q.ok;
-    if(Q.mode!=='en2zh'&&!done)say(x.w);
+    if(!done)say(x.w);
     if(done){bgm.stop();Q.to=setTimeout(()=>{fb.textContent='準備接扭蛋！';Q.to=setTimeout(()=>{const k=Q.k,l=Q.l;Q=null;clearFx();startGame(k,l)},1300)},500);return}
     Q.to=setTimeout(nextQ,1300);
   }else{
@@ -407,7 +422,7 @@ function judge(right,timeout){
     cheer('no',timeout?'時間到了，沒關係！':pick(CHEER.no),'no');stamp('再接再厲！','no');
     S.miss[x.w]=(S.miss[x.w]||0)+1;save();
     Q.deck.splice(Math.random()*(Q.deck.length+1)|0,0,Q.cur);
-    fb.className='fb no';fb.textContent=(timeout?'時間到！':'答案是')+` ${x.w} ${x.z}`;
+    fb.className='fb no';fb.textContent=(timeout?'時間到！':'答案是')+' '+label;
     const c=$('#qCard');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');
     setTimeout(()=>say(x.w),350);
     Q.to=setTimeout(nextQ,3000);
@@ -556,16 +571,16 @@ function parentPanel(msg='',vmsg=''){
     ${msg?`<p class="rare" style="color:var(--blue)">${msg}</p>`:''}
     <div class="btns" style="margin-top:4px"><button data-act="pReset" ${used?'':'disabled'}>重置今日挑戰次數</button></div>
     ${verifyList(vmsg)}
-    <h3 style="margin:18px 0 0">清除紀錄</h3><p class="vdone">把收藏、過關星星、兌換券、常錯單字和今日次數全部清空，重新開始。</p>
-    <div class="btns" style="margin-top:4px"><button data-act="pWipe">清除這個遊戲的所有紀錄</button></div>
+    <h3 style="margin:18px 0 0">清除紀錄</h3><p class="vdone">把三個遊戲的扭蛋、過關星星、兌換券、常錯題目和今日次數全部清空，重新開始。</p>
+    <div class="btns" style="margin-top:4px"><button data-act="pWipe">清除三個遊戲的所有紀錄</button></div>
     <div class="btns"><button data-act="close">關閉</button></div>`);
 }
-function wipeAsk(){modal(`<h2>確定要清除嗎？</h2><p>收藏的扭蛋、過關星星、兌換券、常錯單字和今日次數都會清空，<b>無法復原</b>。</p><div class="btns"><button class="red" data-act="pWipeOk">確定清除</button><button data-act="pBack">取消</button></div>`)}
-function wipe(){const m=S.mute,mu=S.music;S=blank();S.mute=m;S.music=mu;save();renderHome();parentPanel('這個遊戲的所有紀錄都清除了，可以重新開始！')}
+function wipeAsk(){modal(`<h2>確定要清除嗎？</h2><p>三個遊戲的扭蛋、過關星星、兌換券、常錯題目和今日次數都會清空，<b>無法復原</b>。</p><div class="btns"><button class="red" data-act="pWipeOk">確定清除</button><button data-act="pBack">取消</button></div>`)}
+function wipe(){const m=S.mute,mu=S.music;[WKEY,...VKEYS].forEach(k=>localStorage.removeItem(k));S=blank();S.mute=m;S.music=mu;save();renderHome();parentPanel('三個遊戲的紀錄都清除了，可以重新開始！')}
 function parentReset(){S.daily={d:today(),n:0};save();renderHome();parentPanel(`已重置！今天又可以挑戰 ${DAILY} 次。`)}
 const pending=()=>S.vouchers.filter(v=>!v.done);
 const fmtT=t=>{if(!t)return '較早之前';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
-const vno=v=>CO.code+' #'+String(v.n).padStart(3,'0');
+const vno=v=>'#'+String(v.n).padStart(3,'0');
 function redeem(){ // kids redeem by themselves; a parent writes the voucher off when handing over the real capsule
   if(avail()<5)return;
   modal(`<h2>要兌換嗎？</h2><p>用 5 顆扭蛋換一張<b>兌換券</b>，拿給爸爸媽媽，就能領一顆真的扭蛋！</p><p>收藏冊裡的扭蛋不會不見。</p><div class="btns"><button class="red" data-act="rGo">兌換！</button><button data-act="close">再想想</button></div>`);
@@ -588,7 +603,7 @@ function redeemOk(){
 $('#rules').innerHTML=[
   ...LV.map((L,i)=>`${L.name}「${L.label}」：${L.desc}。${L.mode==='spell'?'時間依單字長短給 14～30 秒':`每題 ${L.t()} 秒`}，答對 ${L.need} 題進小遊戲。`),
   ...(CO.notes||[]),
-  `每天可以挑戰 ${DAILY} 次：答完題目進入小遊戲才算一次，看單字卡不算。這個遊戲的次數、扭蛋和兌換券跟其他課程分開計算。`,
+  `每天可以挑戰 ${DAILY} 次：答完題目進入小遊戲才算一次，看單字卡不算。次數、扭蛋和兌換券是九九乘法、FET、CET 三個遊戲共用的。`,
   '孩子集滿 5 顆可以自己換一張兌換券；爸爸媽媽給了真的扭蛋後，在家長模式按「已給扭蛋」核銷，同一張券不能重複領。',
   '答錯或超時會顯示並唸出正確答案，這個字稍後會再出現。',
   '小遊戲 20 秒：紅扭蛋 +1、金扭蛋 +3、黑扭蛋 −3，到 25 分就過關。',
@@ -635,5 +650,9 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>{if(G){if(e.key==='ArrowLeft'){G.keys.l=0;G.target=G.x}if(e.key==='ArrowRight'){G.keys.r=0;G.target=G.x}}});
 
 /* ---------- boot ---------- */
+// another tab, or a page restored by the back button, may hold an old copy of the shared wallet
+function resync(){S=loadLocal();renderHome();if(!$('#bookPage').classList.contains('hidden'))renderBook()}
+addEventListener('storage',e=>{if(e.key===null||e.key===WKEY)resync()});
+addEventListener('pageshow',e=>{if(e.persisted)resync()});
 S=loadLocal();renderHome();
 }

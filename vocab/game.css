@@ -191,3 +191,6 @@ button{touch-action:manipulation}
 .cards.hz .z:not(.peek),.cards.he .w b:not(.peek){background:var(--mute);color:transparent;border-radius:8px;cursor:pointer;user-select:none}
 .golv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:620px}
 .score{margin-top:14px}
+.prompt .def{flex:1 1 200px;text-align:start;font-weight:700;font-size:clamp(21px,5vw,28px);line-height:1.3}
+.wc .d{font-size:18px;line-height:1.35;margin:2px 0}
+.wc .w .z{font-size:16px;color:var(--mute)}

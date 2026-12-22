@@ -209,6 +209,7 @@ canvas{display:block;width:min(100%,calc((100svh - 170px)*1.6));margin:0 auto;as
           <li>第 1 級每題 7 秒，答對 10 題進小遊戲。</li>
           <li>第 2 級每題 5 秒，答對 7 題進小遊戲。</li>
           <li>第 3 級每題 3.5 秒，答對 5 題進小遊戲。</li>
+          <li id="shareNote" class="hidden">每日次數、扭蛋和兌換券是九九乘法、FET、CET 三個遊戲共用的。</li>
           <li>每天可以挑戰 7 次：答完題目進入小遊戲才算一次，答題途中離開不算。家長模式可以重置今天的次數。</li>
           <li>孩子集滿 5 顆可以自己換一張兌換券；爸爸媽媽給了真的扭蛋後，在家長模式按「已給扭蛋」核銷，同一張券不能重複領。</li>
           <li>答錯或超時會顯示正確答案，這題稍後會再出現。</li>
@@ -279,6 +280,20 @@ const GAME=[ // capsule catch difficulty per level
   {gap:.29,vmin:170,vmax:225,black:.24,gold:.08,cat:800},
   {gap:.28,vmin:195,vmax:255,black:.28,gold:.07,cat:780}];
 const GOAL=25,GTIME=20,KEY='mewcapsule99';
+const SITE=/(\.github\.io|^127\.0\.0\.1|^localhost)$/.test(location.hostname); // on the website the three games share one wallet; the Claude copy stands alone
+const VKEYS=['mewcapsule-fet','mewcapsule-cet'],WKEY='mewcapsule99'; // the three games on this site share one wallet (daily tries, capsules, vouchers), kept in WKEY
+const readKey=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+function absorb(){ // older fet/cet saves had their own wallet: move it into the shared one, once
+  for(const k of VKEYS)try{const o=readKey(k);if(!Array.isArray(o.caps))continue;
+    const w=readKey(WKEY),c=Array.isArray(w.caps)?w.caps:[],a=w.spent|0,b=o.spent|0;
+    w.caps=[...c.slice(0,a),...o.caps.slice(0,b),...c.slice(a),...o.caps.slice(b)];w.spent=a+b;
+    const v=Array.isArray(w.vouchers)?w.vouchers:Array.from({length:w.redeems|0},(_,i)=>({n:i+1,t:0,done:false,dt:0}));
+    for(const x of o.vouchers||[])v.push({...x,n:v.reduce((m,y)=>Math.max(m,y.n),0)+1});
+    w.vouchers=v;w.redeems=v.length;
+    if(o.daily?.d===today())w.daily={d:today(),n:Math.min(DAILY,(w.daily?.d===today()?w.daily.n:0)+o.daily.n)};
+    if(w.mute===undefined){w.mute=!!o.mute;w.music=o.music!==false}
+    w.v=1;w.at=Date.now();localStorage.setItem(WKEY,JSON.stringify(w));
+    for(const f of['caps','spent','vouchers','daily','mute','music'])delete o[f];localStorage.setItem(k,JSON.stringify(o))}catch(e){}}
 const C='#2b1d3a';
 const CAPS=[
  ['星星','#ffb703','<polygon points="50,31 56,44 70,45 59,54 63,68 50,60 37,68 41,54 30,45 44,44"/>'],
@@ -354,7 +369,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const triesLeft=()=>S.daily.d===today()?Math.max(0,DAILY-S.daily.n):DAILY;
 function useTry(){if(S.daily.d!==today())S.daily={d:today(),n:0};S.daily.n++;save()}
 let S=blank(),CLOUD=null,pushT=0,pushing=Promise.resolve();
-function loadLocal(){try{return fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}}
+function loadLocal(){absorb();try{return fix(JSON.parse(localStorage.getItem(KEY)))}catch(e){return blank()}}
 function save(){S.at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
   if(CLOUD){clearTimeout(pushT);pushT=setTimeout(push,800)}}
 function push(){const data=JSON.parse(JSON.stringify(S));pushing=pushing.then(()=>CLOUD.set({s:data})).catch(()=>{})}
@@ -436,7 +451,7 @@ function renderHome(){
   const pv=pending();
   $('#vouch').innerHTML=pv.length?`<div class="tickets">${pv.map(v=>`<div class="ticket"><span>兌換券 #${String(v.n).padStart(3,'0')}<small>${fmtT(v.t)} 兌換・等爸爸媽媽給扭蛋</small></span></div>`).join('')}<div><button id="bVerify" class="blue">爸爸媽媽核銷</button></div></div>`:'';
   const t=triesLeft();
-  $('#daily').innerHTML=`<span>今日挑戰</span><div class="pips" aria-hidden="true">${Array.from({length:DAILY},(_,i)=>`<i class="pip${i<DAILY-t?' used':''}"></i>`).join('')}</div><span${t?'':' class="out"'}>${t?`還可以挑戰 ${t} 次`:'今天的挑戰用完了，明天再來玩！'}</span>`;
+  $('#daily').innerHTML=`<span>今日挑戰${SITE?'（三個遊戲合計）':''}</span><div class="pips" aria-hidden="true">${Array.from({length:DAILY},(_,i)=>`<i class="pip${i<DAILY-t?' used':''}"></i>`).join('')}</div><span${t?'':' class="out"'}>${t?`還可以挑戰 ${t} 次`:'今天的挑戰用完了，明天再來玩！'}</span>`;
   $('#stages').innerHTML=[2,3,4,5,6,7,8,9].map(k=>`<div class="stage"><div class="num">${k}</div><div class="sn">${k} 的乘法</div><div class="stars">${S.clr[k].map(starSvg).join('')}</div>
     <div class="lvls">${LV.map((L,l)=>`<button class="lv${S.clr[k][l]?' done':''}" data-k="${k}" data-l="${l}" ${t?'':'disabled'} aria-label="${k} 的乘法 ${L.name}"><b>Lv${l+1}</b>${L.t} 秒</button>`).join('')}</div></div>`).join('');
   const m=Object.entries(S.miss).filter(e=>e[1]>0).sort((a,b)=>b[1]-a[1]).slice(0,8);
@@ -673,12 +688,12 @@ function parentPanel(msg='',vmsg=''){
     ${msg?`<p class="rare" style="color:var(--blue)">${msg}</p>`:''}
     <div class="btns" style="margin-top:4px"><button data-act="pReset" ${used?'':'disabled'}>重置今日挑戰次數</button></div>
     ${verifyList(vmsg)}
-    <h3 style="margin:18px 0 0">清除紀錄</h3><p class="vdone">把收藏、過關星星、兌換券、常錯題目和今日次數全部清空，重新開始。</p>
+    <h3 style="margin:18px 0 0">清除紀錄</h3><p class="vdone">${SITE?'把三個遊戲的扭蛋、過關星星、兌換券、常錯題目和今日次數全部清空，重新開始。':'把收藏、過關星星、兌換券、常錯題目和今日次數全部清空，重新開始。'}</p>
     <div class="btns" style="margin-top:4px"><button data-act="pWipe">清除所有遊戲紀錄</button></div>
     <div class="btns"><button data-act="close">關閉</button></div>`);
 }
-function wipeAsk(){modal(`<h2>確定要清除嗎？</h2><p>收藏的扭蛋、過關星星、兌換券、常錯題目和今日次數都會清空，<b>無法復原</b>。</p><div class="btns"><button class="red" data-act="pWipeOk">確定清除</button><button data-act="pBack">取消</button></div>`)}
-function wipe(){const m=S.mute,mu=S.music;S=blank();S.mute=m;S.music=mu;save();renderHome();parentPanel('所有遊戲紀錄都清除了，可以重新開始！')}
+function wipeAsk(){modal(`<h2>確定要清除嗎？</h2><p>${SITE?'三個遊戲':'收藏'}的扭蛋、過關星星、兌換券、常錯題目和今日次數都會清空，<b>無法復原</b>。</p><div class="btns"><button class="red" data-act="pWipeOk">確定清除</button><button data-act="pBack">取消</button></div>`)}
+function wipe(){const m=S.mute,mu=S.music;if(SITE)VKEYS.forEach(k=>localStorage.removeItem(k));S=blank();S.mute=m;S.music=mu;save();renderHome();parentPanel('所有遊戲紀錄都清除了，可以重新開始！')}
 function parentReset(){S.daily={d:today(),n:0};save();renderHome();parentPanel(`已重置！今天又可以挑戰 ${DAILY} 次。`)}
 const pending=()=>S.vouchers.filter(v=>!v.done);
 const fmtT=t=>{if(!t)return '較早之前';const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
@@ -743,7 +758,14 @@ function start(d){
   const l=loadLocal();if(l.at>S.at)S=l;
   renderHome();cloud();
 }
-if(location.hostname.endsWith('github.io')||location.protocol==='file:')$('#allLink').classList.remove('hidden'); // course menu exists only on the GitHub site
+if(SITE)$('#shareNote').classList.remove('hidden');
+if(SITE||location.protocol==='file:')$('#allLink').classList.remove('hidden'); // course menu exists only on the GitHub site
+if(SITE){
+// another tab, or a page restored by the back button, may hold an old copy of the shared wallet
+function resync(){S=loadLocal();renderHome();if(!$('#bookPage').classList.contains('hidden'))renderBook()}
+addEventListener('storage',e=>{if(e.key===null||e.key===WKEY)resync()});
+addEventListener('pageshow',e=>{if(e.persisted)resync()});
+}
 window.claude?.hot?.snapshot?.(()=>({save:S}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
